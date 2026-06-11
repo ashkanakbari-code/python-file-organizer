@@ -1,6 +1,19 @@
-import os
 import shutil
 from pathlib import Path
+
+def get_unique_path(dest_folder, file_name):
+    """If a file exists, appedns a counter to make the filename unique."""
+    dest_path = dest_folder / file_name
+    if not dest_path.exists():
+        return dest_path
+    stem = dest_path.stem
+    suffix = dest_path.suffix
+    counter = 1
+    while dest_path.exists():
+        new_name = f"{stem}_{counter}{suffix}"
+        dest_path = dest_folder / new_name
+        counter += 1
+    return dest_path
 
 def organize_files(directory_path):
     """
@@ -17,7 +30,7 @@ def organize_files(directory_path):
         print(f"Error: {directory_path} is not a directory.")
         return
     
-    print(f" Scaninng directory: {target_dir}")
+    print(f" Scanning directory: {target_dir}")
 
     categories = {
     'Images': {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg'},
@@ -31,9 +44,12 @@ def organize_files(directory_path):
     'Executables': {'.exe', '.msi', '.appimage', '.run'},
     'Fonts': {'.ttf', '.otf', '.woff', '.woff2'},
     'Torrents': {'.torrent'},
-    'Others': set()
     }
 
+    extension_map = {}
+    for category,extensions in categories.items():
+        for ext in extensions:
+            extension_map[ext] = category
     
     files = [f for f in target_dir.iterdir() if f.is_file()]
 
@@ -45,45 +61,18 @@ def organize_files(directory_path):
 
     for file_path in files:
         suffix = file_path.suffix.lower()
-        moved = False
+        category = extension_map.get(suffix, 'Others')
 
-        for category, extensions in categories.items():
-            if suffix in extensions:
-                dest_folder = target_dir / category
-                dest_folder.mkdir(exist_ok=True)
-                
-                dest_path = dest_folder / file_path.name
+        dest_folder = target_dir / category
+        dest_folder.mkdir(exist_ok=True)
 
-                if dest_path.exists():
-                    print(f"File {file_path.name} already exist in {category}.Skipping.")
-                    continue
-                try:
-                    shutil.move(str(file_path), str(dest_path))
-                    print(f"Moved: {file_path.name} -> {category}/")
-                    moved = True
-                    break
-                except Exception as e:
-                    print(f"Error moving {file_path.name}: {e}")
-                    moved = False
-        
-        if not moved:
-            others_folder = target_dir / 'Others'
-            others_folder.mkdir(exist_ok=True)
-            dest_path = others_folder / file_path.name
+        dest_path = get_unique_path(dest_folder, file_path.name)
 
-            if dest_path.exists():
-                stem = file_path.stem
-                suffix = file_path.suffix
-                counter = 1
-                while dest_path.exists():
-                    new_name = f"{stem}_{counter}{suffix}"
-                    dest_path = others_folder / new_name
-                    counter += 1
-            try:
-                shutil.move(str(file_path), str(dest_path))
-                print(f"Moved (Others): {file_path.name} -> Others/")
-            except Exception as e:
-                print(f"Error moving {file_path.name}: {e}")
+        try:
+            shutil.move(str(file_path), str(dest_path))
+            print(f"Moved: {file_path.name} -> {category}/{dest_path.name}")
+        except Exception as e:
+            print(f"Error moving {file_path.name}: {e}")
 
     print("\nFile organization process completed!")
 

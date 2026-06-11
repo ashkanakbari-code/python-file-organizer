@@ -1,31 +1,26 @@
-# Python File Organizer (Smart File Management)
+ Python File Organizer (Smart & Optimized File Management)
 
-A Python script designed to automatically organize messy directories (like `Downloads`) by sorting files into subdirectories based on their extensions. This project demonstrates practical usage of Python's `shutil` and `pathlib` libraries, as well as core file system concepts in Linux/Unix environments.
+A highly optimized Python script designed to automatically organize messy directories (like `Downloads`) by sorting files into subdirectories based on their extensions. This project demonstrates practical usage of Python's modern `pathlib` and `shutil` libraries, highlighting efficient data structures and clean code principles.
 
 ## ✨ Features
-- **Automatic Categorization:** Moves files into dedicated folders (Images, Documents, Codes, Archives, Videos, etc.).
-- **Robust `shutil` Usage:** Utilizes `shutil.move` to handle file operations safely, including cross-drive moves.
-- **Collision Handling:** Automatically appends a number to filenames if a file with the same name already exists in the destination.
-- **Cross-Platform:** Works seamlessly on Windows, Linux, and macOS.
-- **Error Handling:** Provides clear feedback messages for errors or empty directories.
-- **Fallback Category:** Files with unknown extensions are moved to an `Others` folder.
+- **High-Performance Organization:** Uses a **Reverse Mapping (Hash Table)** approach to achieve $O(1)$ time complexity for extension lookup, ensuring blazing-fast performance even with thousands of files.
+- **Smart Collision Handling:** Includes a dedicated, recursive-like naming function (`get_unique_path`) that automatically appends a counter to filenames if a file with the same name already exists in *any* destination folder, preventing data overwrites.
+- **Automatic Categorization:** Groups files into dedicated folders (`Images`, `Documents`, `Codes`, `Archives`, `Videos`, etc.).
+- **Cross-Platform Compatibility:** Works seamlessly on Windows, Linux, and macOS thanks to pure `pathlib` implementation.
+- **Robust Error Handling:** Validates directory existence and handles system-level move exceptions gracefully without crashing.
+- **Fallback Category:** Files with unrecognized extensions are automatically sorted into an `Others` folder.
 
 ## 🚀 How to Use
 
 ### Prerequisites
-- Python 3.6 or higher
-- Standard libraries (`os`, `shutil`, `pathlib`) are included by default.
+- Python 3.6 or higher.
+- Uses Python standard libraries (`shutil`, `pathlib`, `sys`). No external dependencies required!
 
 ### Steps
 
-1. **Clone/Download the Project:**
-   Save the `organizer.py` and `README.md` files in a new project folder.
-
-2. **Specify the Target Directory:**
-   - **Method A (Default):** Run the script without arguments. It defaults to the `Downloads` folder in your user home directory.
-   - **Method B (Custom Path):** You can edit the `folder` variable inside `organizer.py` (around line 86) to point to any directory:
-```python
-folder = Path(r"C:\Users\YourName\Downloads")  # Windows path
-# folder = Path("/home/username/Documents")   # Linux path
+1. **Run via Command-Line (CLI):**
+   You can pass any target directory path as an argument when running the script:
+   ```bash
+   python organizer.py /path/to/your/messy/folder
 
 
